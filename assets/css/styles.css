@@ -1,0 +1,614 @@
+/* ==========================================================================
+   Olivia Hoffman Portfolio: styles built from DESIGN.md.
+   Components use the semantic tokens below, never a raw color or size.
+   Breakpoints (same as the Gazelle Sports site):
+     desktop 1200px and up | tablet 768px to 1199px | mobile 767px and below
+   No negative margins: layout uses grid, flex and gap.
+   ========================================================================== */
+
+/* Fonts: every file lives in assets/fonts, nothing loads from the web. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("../fonts/Fraunces-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("../fonts/Fraunces-Italic-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Orbit";
+  src: url("../fonts/Orbit-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Primitive colors */
+  --green-900: #2e3d32;
+  --green-950: #142418;
+  --cream-100: #fff7f5;
+  --pink-300: #ffc1f1;
+  --white: #ffffff;
+
+  /* Semantic colors */
+  --text-primary: var(--green-900);
+  --text-on-dark: var(--pink-300);
+  --surface-page: var(--cream-100);
+  --surface-footer: var(--green-900);
+  --surface-nav: rgba(46, 61, 50, 0.75);
+  --surface-panel: rgba(255, 193, 241, 0.3);
+  --surface-input: var(--white);
+  --placeholder: rgba(46, 61, 50, 0.3);
+  --accent: var(--pink-300);
+  --accent-hover: var(--green-900);
+  --divider: var(--green-900);
+
+  /* Type */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Orbit", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+  --space-7: 6rem;
+  --space-8: 10rem;
+
+  /* Layout */
+  --topbar-height: 9px;
+  --optical-shift: 0.064em;   /* Orbit: capitals sit about 0.13em low in the line box */
+  /* One side margin for everything: logo, Contact button, nav card, hero text, footer.
+     60px on desktop (1200px and up). It shrinks smoothly, with no jumps: 60px at 1200px down to
+     40px at 768px (tablet), then 40px at 768px down to 20px at 480px, and 20px below that (mobile). */
+  --gutter: 60px;
+  --radius-pill: 70px;
+  --radius-panel: 20px;
+  --radius-input: 10px;
+  --radius-nav: 30px;
+
+  /* Sizes that change by breakpoint.
+     Desktop values follow the sizes Olivia actually shipped in WordPress
+     (HELLO 175px, welcome 20px, nav 135px wide, See More 18px), which were
+     smaller than the Figma frame. */
+  --logo-size: 49px;      /* the logo file is cropped to the circle, so this is the visible size */
+  --header-row: 88px;     /* height of the logo / name-tag row */
+  --name-size: 1.375rem;
+  --role-size: 0.9375rem;
+  --nav-width: 135px;
+  --nav-font: 1rem;
+  --btn-font: 1rem;
+  --section-gap: var(--space-7);
+}
+
+@media (max-width: 1199px) {
+  :root {
+    --gutter: calc(40px + (100vw - 768px) * 0.0463);   /* 40px at 768px, 60px at 1199px */
+    --logo-size: clamp(35px, 5vw, 49px);
+    --header-row: clamp(64px, 9vw, 88px);
+    --name-size: clamp(1.125rem, 2.6vw, 1.375rem);
+    --role-size: clamp(0.8125rem, 1.8vw, 0.9375rem);
+    --nav-width: clamp(112px, 15vw, 135px);
+    --nav-font: clamp(0.875rem, 1.8vw, 1rem);
+    --btn-font: clamp(0.875rem, 1.8vw, 1rem);
+    --section-gap: var(--space-6);
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --gutter: clamp(20px, calc(20px + (100vw - 480px) * 0.0694), 40px);   /* 20px up to 480px, 40px at 768px */
+    --stack-gap: 3rem;   /* space between the stacked blocks: logo row, HELLO, nav bar (3x the old 16px) */
+    --logo-size: 35px;
+    --header-row: 64px;
+    --name-size: 1.125rem;
+    --role-size: 0.8125rem;
+    --nav-font: 0.875rem;
+    --btn-font: 0.8125rem;
+    --section-gap: var(--space-5);
+  }
+}
+
+/* ---------- Reset and base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--space-5); }
+body {
+  min-height: 100vh;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+}
+img, svg, picture { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; }
+ul { list-style: none; padding: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--green-900); outline-offset: 3px; }
+.on-dark :focus-visible, .site-footer :focus-visible { outline-color: var(--pink-300); }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: var(--space-3); top: var(--space-3); z-index: 100;
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-input);
+  background: var(--green-900); color: var(--pink-300);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+/* Display headings: Fraunces, soft 0, wonk 1, as set in Figma */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 1;
+  line-height: 0.9;
+}
+
+/* ---------- Top bar ---------- */
+.topbar { height: var(--topbar-height); background: var(--accent); flex: none; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  /* Orbit leaves more space above its capitals than below, so the block padding is shifted
+     by --optical-shift to make the visible space above and below the text equal. */
+  padding: calc(0.55em - var(--optical-shift)) 1.5em calc(0.55em + var(--optical-shift));
+  border: 0; border-radius: var(--radius-pill);
+  background: var(--accent); color: var(--text-primary);
+  font-family: var(--font-body); font-size: var(--btn-font); line-height: 1.2;
+  text-decoration: none; cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.btn:hover, .btn:focus-visible { background: var(--accent-hover); color: var(--cream-100); }
+/* See More: text is the same size as the nav buttons; padding 15px / 30px on desktop, 10px / 15px on mobile (WordPress) */
+.btn--lg { font-size: var(--nav-font); padding: calc(0.94em - var(--optical-shift)) 1.87em calc(0.94em + var(--optical-shift)); box-shadow: 4px 4px 6px rgba(0, 0, 0, 0.25); }
+@media (max-width: 767px) { .btn--lg { padding: calc(0.71em - var(--optical-shift)) 1.07em calc(0.71em + var(--optical-shift)); } }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: relative; z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "brand contact";
+  align-items: start;
+  column-gap: var(--space-3);
+  padding: var(--space-4) var(--gutter) 0;
+}
+.brand {
+  grid-area: brand; display: flex; align-items: center; gap: var(--space-3);
+  min-height: var(--header-row); text-decoration: none; justify-self: start;
+}
+.brand img { width: var(--logo-size); height: auto; flex: none; }
+.brand-text { display: flex; flex-direction: column; gap: var(--space-1); line-height: 1.1; }   /* 4px between name and role */
+.brand-name { font-size: var(--name-size); }
+.brand-role { font-size: var(--role-size); }
+
+.header-actions { display: contents; }
+/* Pinned to the side of the window together with the nav card, so both stay put on scroll */
+.btn--contact {
+  position: fixed; z-index: 20;
+  top: calc(var(--topbar-height) + var(--space-4) + var(--space-3));
+  right: var(--gutter);
+  min-width: var(--nav-width); min-height: 3rem;
+}
+.btn--contact .icon { display: none; }
+
+/* Desktop and tablet nav: a vertical card of three cells */
+/* The card hangs below the Contact button and overlaps page content, as in Figma.
+   It is pinned to the side of the window, so it stays put while the page scrolls. */
+.site-nav {
+  position: fixed; z-index: 20;
+  top: calc(var(--topbar-height) + var(--space-4) + var(--header-row) + var(--space-3));
+  right: var(--gutter);
+  width: var(--nav-width);
+}
+.site-nav ul {
+  display: grid;
+  grid-template-rows: 75px 60px 75px;   /* Home 75px, Portfolio 60px, About 75px */
+}
+.site-nav a {
+  display: flex; align-items: center; justify-content: center; height: 100%;
+  padding-top: calc(2 * var(--optical-shift));   /* centers the capitals, see .btn */
+  background: var(--surface-nav); color: var(--text-on-dark);
+  font-size: var(--nav-font); text-decoration: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+/* 2px transparent gaps between cells (the page shows through); same on desktop, tablet and mobile */
+.site-nav a { background-clip: padding-box; }
+.site-nav li:not(:last-child) a { border-bottom: 2px solid transparent; }
+.site-nav li:first-child a { border-radius: var(--radius-nav) var(--radius-nav) 0 0; }
+.site-nav li:last-child a { border-radius: 0 0 var(--radius-nav) var(--radius-nav); }
+.site-nav a:hover, .site-nav a:focus-visible { background: var(--pink-300); color: var(--green-900); }
+
+/* Mobile: brand, then an envelope button and a pill nav in one row */
+@media (max-width: 767px) {
+  .site-header {
+    display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3);   /* logo row to nav bar */
+    padding: var(--space-4) var(--gutter) 0;
+  }
+  .brand { gap: var(--space-3); }
+  .header-actions { display: flex; align-items: center; gap: var(--space-3); }
+  .btn--contact { position: static; order: 0; width: 50px; height: 50px; min-width: 0; min-height: 0; padding: 0; margin: 0; flex: none; }
+  .btn--contact .label { display: none; }
+  .btn--contact .icon { display: block; width: 24px; height: 24px; }
+  .site-nav { position: static; flex: 1; width: auto; }
+  .site-nav ul { grid-template-rows: none; grid-template-columns: 1fr 1fr 1fr; height: 50px; }
+  .site-nav li:not(:last-child) a { border-bottom: 0; border-right: 2px solid transparent; }
+  .site-nav li:first-child a { border-radius: 25px 0 0 25px; }
+  .site-nav li:last-child a { border-radius: 0 25px 25px 0; }
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  margin-top: auto;
+  background: var(--surface-footer); color: var(--text-on-dark);
+  font-size: 0.875rem;
+}
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "links social" "copy social";
+  align-items: center; row-gap: var(--space-4);
+  padding: clamp(2.5rem, 4.2vw, 3.75rem) var(--gutter);
+}
+.footer-links { grid-area: links; display: flex; flex-wrap: wrap; align-items: center; }
+.footer-links a { text-decoration: none; padding: var(--space-1) var(--space-2); }
+/* Divider lines are drawn at 75% of the link height (25% shorter than a full-height border) */
+.footer-links a + a { position: relative; }
+.footer-links a + a::before {
+  content: ""; position: absolute; inset-inline-start: 0; top: 12.5%; height: 75%;
+  border-inline-start: 1px solid var(--pink-300);
+}
+.footer-links a:first-child { padding-inline-start: 0; }
+.footer-links a:hover { text-decoration: underline; }
+.copyright { grid-area: copy; }
+.social { grid-area: social; display: flex; gap: 21px; align-self: end; }
+.social a {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--pink-300); color: var(--green-900);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.social a:hover, .social a:focus-visible { background: var(--cream-100); }
+.social svg { width: 24px; height: 24px; }
+
+@media (max-width: 767px) {
+  .footer-inner { font-size: 0.625rem; padding: var(--space-5) var(--gutter); row-gap: var(--space-3); }
+  .footer-links a { padding: 0 var(--space-2); }
+  .social { gap: var(--space-2); }
+  .social a { width: 26px; height: 26px; }
+  .social svg { width: 14px; height: 14px; }
+}
+
+/* ---------- Home ---------- */
+.stage {
+  position: relative; isolation: isolate;
+  display: grid; grid-template-rows: auto 1fr;
+  min-height: max(34rem, calc(100svh - var(--topbar-height)));   /* full-height hero, as in WordPress */
+}
+.home .stage { flex: 1 0 auto; }  /* hero fills any spare height above the footer */
+.slideshow, .veil { position: absolute; inset: 0; z-index: -1; }
+.slideshow { overflow: hidden; background: var(--cream-100); }
+.slideshow img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center top;
+  opacity: 0; transition: opacity 1s ease;
+}
+.slideshow img.is-active { opacity: 0.8; }
+/* Cream gradient from Beaver Builder: 85% cream at the top, clear from 60% down */
+.veil { background: linear-gradient(to bottom, rgba(255, 247, 245, 0.85) 60%, rgba(255, 247, 245, 0) 100%); }
+
+.hero {
+  display: grid; grid-template-rows: auto 1fr;
+  padding: clamp(1.5rem, 7vw, 6rem) var(--gutter) clamp(3rem, 8vw, 7rem);
+}
+.hero-copy { display: grid; width: fit-content; max-width: 100%; }
+/* HELLO: 175px on desktop (WordPress), shrinking smoothly on tablet */
+/* text-indent pulls the H back by its built-in left side bearing, so the visible edge of the
+   letter lines up with the visible edge of the logo (both sit exactly on the side margin). */
+.hero h1 { font-size: clamp(4rem, 12.15vw, 10.9375rem); line-height: 0.95; letter-spacing: -0.02em; text-indent: -0.038em; }
+.lede {
+  justify-self: end;
+  font-family: var(--font-display); font-weight: 400;
+  font-variation-settings: "SOFT" 0, "WONK" 1;
+  font-size: clamp(1rem, 1.4vw, 1.25rem); line-height: 1.2;   /* 20px on desktop */
+}
+.hero-cta { align-self: end; margin-top: var(--space-6); margin-inline-start: 43%; justify-self: start; }
+
+/* Desktop only (1200px and up): the hero is tall enough for the tallest poster. Every slide is
+   zoomed to cover the whole hero (no cream space). HELLO, the welcome line and See More scroll
+   with the page, with See More at the bottom of the first screen as it was originally. */
+@media (min-width: 1200px) {
+  .stage {
+    min-height: calc(100vw * 0.866);   /* 30% shorter than the tallest poster, then 20% shorter again */
+    grid-template-rows: auto auto 1fr;
+  }
+  .slideshow img { object-fit: cover; object-position: center top; }
+  .hero { min-height: calc(100svh - var(--topbar-height) - var(--space-4) - var(--header-row)); align-self: start; }
+}
+
+/* Tablet: 3x the old space between the logo row and HELLO */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .hero { padding-top: calc(3 * clamp(1.5rem, 7vw, 6rem)); }
+}
+
+@media (max-width: 767px) {
+  .stage { min-height: 164vw; display: flex; flex-direction: column; }
+  .home .site-header, .home .hero { display: contents; }
+  .home .brand { order: 1; padding: var(--space-4) var(--gutter) 0; align-self: stretch; min-height: calc(var(--header-row) + var(--space-4)); }   /* same height as on other pages, so nothing jumps */
+  .home .header-actions { order: 2; padding: var(--space-3) var(--gutter) 0; }
+  .hero-copy { order: 3; padding: var(--stack-gap) var(--gutter) 0; width: auto; }
+  .hero-cta { order: 4; margin: auto auto 24vw 37.5%; }
+  .hero h1 { font-size: 22vw; }   /* WordPress used 25vw in a narrower face; Fraunces is wider */
+  .lede { font-size: 1.0625rem; }
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .anim-slide-in { animation: slide-in-left 1.5s ease both; }
+  .anim-fade-in { animation: fade-in 2s ease 1.2s both; }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 1.5s ease, transform 1.5s ease; }
+  .reveal.is-visible { opacity: 1; transform: none; }
+  html { scroll-behavior: smooth; }
+}
+@keyframes slide-in-left { from { opacity: 0; transform: translateX(-80px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .slideshow img { transition: none; }
+}
+
+/* ---------- Portfolio page ---------- */
+.work-heading, .work-title, .note h3 {
+  font-family: var(--font-display); font-weight: 400;
+  font-variation-settings: "SOFT" 0, "WONK" 1; font-optical-sizing: auto;
+}
+.work { padding: var(--space-6) var(--gutter) var(--space-7); }
+/* Desktop and tablet: the nav card is pinned to the right, so keep every piece of work to its left:
+   the 60px (fluid) side margin on the left, and the nav width plus a 20px gap on the right. */
+@media (min-width: 768px) {
+  .work { padding-right: calc(var(--gutter) + var(--nav-width) + 20px); }
+}
+.work-heading {
+  font-size: clamp(3rem, 9.5vw, 8.5rem); line-height: 0.95; letter-spacing: -0.02em;
+  text-indent: -0.03em;   /* cancels the M's side bearing so it lines up with the logo */
+}
+.work-hint { display: none; margin-top: var(--space-3); font-size: 0.875rem; }
+.work-section {
+  --col-gap: clamp(1rem, 2.5vw, 2.5rem);
+  display: grid; gap: var(--col-gap); margin-top: var(--section-gap);
+}
+.tile {
+  display: block; background: var(--cream-100);
+  box-shadow: 0 0 10px rgba(46, 61, 50, 0.14);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+.tile img { width: 100%; height: auto; }
+/* Zoom into two mockups with a lot of empty backdrop. The tile keeps its size; the extra is clipped.
+   transform-origin keeps the artwork centered. */
+.tile { overflow: hidden; }
+.tile img[src*="wicked-cards"] { transform: scale(1.2); transform-origin: 51.5% 61%; }
+.tile img[src*="humane-brochure"] { transform: scale(1.4); transform-origin: 47% 61%; }
+#beatlesposter { scroll-margin-top: var(--space-6); }   /* breathing room when "above" jumps here */
+.tile:hover, .tile:focus-visible { box-shadow: 0 6px 22px rgba(46, 61, 50, 0.28); transform: translateY(-4px) scale(1.015); }
+.work-title { font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.05; }
+.work-title { border-bottom: 1px solid var(--green-900); padding-bottom: var(--space-1); }
+.title-right { text-align: right; }
+.note { text-align: center; max-width: 24rem; margin-inline: auto; }
+.note h3 { font-size: clamp(1.125rem, 1.9vw, 1.5rem); line-height: 1.2; margin-bottom: var(--space-2); }
+.note p { font-size: clamp(0.75rem, 1.1vw, 0.875rem); line-height: 1.6; }
+.note a { text-underline-offset: 3px; }
+/* No widows: even out the lines (the HTML also ties each paragraph's last two words together) */
+.note h3, .note p { text-wrap: balance; }
+.to-top { text-align: center; margin-top: var(--section-gap); }
+
+@media (min-width: 1200px) {
+  /* Three-column collages with a deliberate staircase (grid areas plus a small offset, no negative margins) */
+  .sec-publications, .sec-marketing, .sec-web { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .sec-publications, .sec-marketing { grid-template-areas: "a h h" "a b c"; }
+  .sec-publications .work-title, .sec-marketing .work-title { grid-area: h; align-self: end; }
+  .sec-publications .t-a, .sec-marketing .t-a { grid-area: a; }
+  .sec-publications .t-b, .sec-marketing .t-b { grid-area: b; }
+  .sec-publications .t-c, .sec-marketing .t-c { grid-area: c; margin-top: clamp(2rem, 6vw, 5.5rem); }
+
+  .sec-web { grid-template-areas: "h h j" "p f j"; }
+  .sec-web .work-title { grid-area: h; align-self: end; }
+  .sec-web .t-j { grid-area: j; }
+  .sec-web .t-f { grid-area: f; }
+  /* Even staircase: the dashboard sits one step below the fish site, the same step the fish
+     site sits below the jewelry page (title height plus the grid gap). */
+  .sec-web .t-p { grid-area: p; margin-top: calc(clamp(2rem, 4.6vw, 4rem) * 1.05 + var(--space-1) + 1px + var(--col-gap)); }
+
+  /* Poster collage: title beside the first column, three columns that step down to the left */
+  .sec-posters { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; align-items: start; }
+  .sec-posters .work-title { grid-column: 1 / 3; grid-row: 1; align-self: end; }
+  .poster-col { display: flex; flex-direction: column; gap: var(--col-gap); }
+  .poster-col.col-1 { grid-column: 1; grid-row: 2; margin-top: clamp(2rem, 7vw, 6rem); }
+  .poster-col.col-2 { grid-column: 2; grid-row: 2; margin-top: clamp(0.5rem, 2vw, 2rem); }
+  .poster-col.col-3 { grid-column: 3; grid-row: 1 / 3; }
+}
+
+@media (min-width: 768px) {
+  /* Feature rows: one image beside a short description */
+  .sec-feature { align-items: center; column-gap: clamp(1.5rem, 5vw, 5rem); }
+  .sec-wicked, .sec-rubber { grid-template-columns: 1.4fr 1fr; }
+  .sec-sugaride { grid-template-columns: 1fr 1.5fr; }
+  .sec-commune { grid-template-columns: 1fr 1fr; }
+}
+
+/* Tablet and mobile: two interlocking columns with one gap everywhere (above, between, below) */
+@media (max-width: 1199px) {
+  .work { --puzzle-gap: 1rem; container-type: inline-size; padding-bottom: 3rem; }
+  .work-section, .to-top { margin-top: var(--puzzle-gap); }
+  /* A larger break after each project description and after Web Design */
+  .sec-wicked + .work-section, .sec-sugaride + .work-section, .sec-commune + .work-section,
+  .sec-rubber + .work-section, .sec-web + .to-top,
+  .work-hint + .work-section { margin-top: 3rem; }
+  .sec-publications, .sec-marketing, .sec-web, .sec-posters {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--puzzle-gap); align-items: start;
+  }
+  .work-title { grid-column: 1 / -1; }
+  /* Three projects: two stacked on the left, the third centered between them on the right */
+  .sec-publications .t-a, .sec-marketing .t-a, .sec-web .t-j { grid-column: 1; grid-row: 2; }
+  .sec-publications .t-c, .sec-marketing .t-c, .sec-web .t-p { grid-column: 1; grid-row: 3; }
+  .sec-publications .t-b, .sec-marketing .t-b, .sec-web .t-f { grid-column: 2; grid-row: 2 / 4; align-self: center; }
+  /* Posters: main.js sorts them into two columns; the right one starts half a poster lower */
+  .poster-col { display: contents; }
+  .puzzle-col { display: flex; flex-direction: column; gap: var(--puzzle-gap); }
+  .puzzle-col + .puzzle-col { margin-top: 66%; }
+}
+
+@media (max-width: 767px) {
+  .work { padding-top: var(--space-5); }
+  /* Phones only: MY WORK is centered and fills the width (21.3% of the content width), hint centered */
+  .work-heading { font-size: 21.3cqi; text-align: center; text-indent: 0; white-space: nowrap; }
+  .work-hint { display: block; text-align: center; }
+  .work-title { border-bottom-width: 0.5px; }
+  .title-right { text-align: left; }
+  .sec-feature { grid-template-columns: 1fr; }
+  .sec-feature .t-img { order: -1; }
+  .note { max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile { transition: box-shadow 0.3s ease; }
+  .tile:hover, .tile:focus-visible { transform: none; }
+}
+
+/* ---------- About page ---------- */
+.about { container-type: inline-size; }
+.about-intro { display: grid; gap: clamp(2rem, 5vw, 5rem); margin-top: var(--space-5); align-items: center; }
+.about-intro img { width: 100%; height: auto; }
+.about-bio p { font-size: 1rem; line-height: 1.7; text-wrap: pretty; }
+.about-bio p + p { margin-top: var(--space-4); }
+.connect { display: grid; gap: var(--space-5); margin-top: var(--section-gap); scroll-margin-top: var(--space-5); }
+.connect-heading {
+  grid-column: 1 / -1;
+  font-family: var(--font-display); font-weight: 400; font-variation-settings: "SOFT" 0, "WONK" 1; font-optical-sizing: auto;
+  font-size: 14.2cqi; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; text-align: center;
+}
+.connect-heading br { display: none; }
+.connect-intro { font-size: 1.125rem; line-height: 1.6; max-width: 22rem; text-wrap: balance; }
+.contact-form {
+  display: flex; flex-direction: column; gap: var(--space-2);
+  width: 100%; max-width: 645px; padding: 32px;
+  background: var(--surface-panel); border-radius: var(--radius-panel);
+}
+.contact-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.75rem; }
+.contact-form legend, .contact-form > label {
+  font-family: var(--font-display); font-size: clamp(1.125rem, 2vw, 1.5rem); padding: 0; margin-bottom: var(--space-1);
+}
+.contact-form > label { margin-top: 0.5625rem; }
+.contact-form input, .contact-form textarea {
+  width: 100%; min-height: 3rem; padding: var(--space-2) var(--space-3);
+  background: #fff; border: 1px solid transparent; border-radius: var(--radius-input); font-size: 1rem;
+}
+.contact-form textarea { resize: vertical; min-height: 140px; }
+.contact-form input::placeholder { color: rgba(46, 61, 50, 0.6); }
+.contact-form input:focus-visible, .contact-form textarea:focus-visible { outline: 2px solid var(--green-900); outline-offset: 1px; }
+.contact-form .hp { position: absolute; left: -9999px; }
+.form-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-top: 0.5625rem; }
+.form-actions .btn { border: 0; cursor: pointer; font-family: var(--font-body); }
+.privacy-link { font-size: 0.8125rem; text-underline-offset: 3px; }
+.form-status { font-size: 0.875rem; font-weight: 700; }
+.form-status:empty { display: none; }
+
+@media (min-width: 900px) {
+  .connect { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; column-gap: clamp(2rem, 5vw, 5rem); }
+}
+@media (min-width: 768px) {
+  .about-intro { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .about-intro img { max-width: 420px; }
+  .about-bio { max-width: 34rem; }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .about-intro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1199px) {
+  .about-intro { margin-top: 3rem; }
+  .connect { margin-top: 3rem; }
+}
+@media (max-width: 767px) {
+  .about .work-heading { font-size: 27cqi; }
+  .about-intro { margin-top: var(--space-4); gap: 3rem; }
+  .about-bio p { font-size: 0.875rem; }
+  .connect-heading { font-size: 20cqi; }
+  .connect-heading br { display: initial; }
+  .connect-intro { max-width: none; text-align: center; font-size: 0.9375rem; }
+}
+
+/* ---------- Privacy policy ---------- */
+.policy > * { max-width: 62ch; }
+.policy h1, .policy h2 { font-family: var(--font-display); font-weight: 400; font-variation-settings: "SOFT" 0, "WONK" 1; }
+.policy h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-bottom: var(--space-4); }
+.policy h2 { font-size: 1.5rem; margin-top: var(--space-5); margin-bottom: var(--space-2); }
+.policy p, .policy li { font-size: 0.9375rem; line-height: 1.7; }
+.policy p + p, .policy ul { margin-top: var(--space-3); }
+.policy ul { list-style: disc; padding-left: var(--space-4); }
+.policy ul + p { margin-top: var(--space-3); }
+
+/* ---------- Project pages ---------- */
+.project-title {
+  font-family: var(--font-display); font-weight: 400; font-variation-settings: "SOFT" 0, "WONK" 1; font-optical-sizing: auto;
+  font-size: clamp(2rem, 1rem + 4.2vw, 4.625rem); line-height: 1.02; text-wrap: balance;
+}
+.project-rule { border: 0; border-top: 1px solid var(--green-900); margin: var(--space-4) 0 var(--space-5); }
+.gallery-stage { display: flex; align-items: center; gap: var(--space-2); }
+.gallery-track { display: flex; flex: 1; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; list-style: none; margin: 0; padding: 0; }
+.gallery-track::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; min-width: 0; height: 550px; padding: 0 2px; scroll-snap-align: center; } /* 2px stops the next image peeking in */
+.slide a { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; cursor: zoom-in; }
+.slide img { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+.gallery-arrow {
+  flex: 0 0 auto; width: 40px; height: 40px; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--pink-300); color: var(--green-900); display: grid; place-items: center; padding: 0; transition: background-color .3s, color .3s;
+}
+.gallery-arrow:hover, .gallery-arrow:focus-visible { background: var(--accent-hover); color: var(--cream-100); }
+.gallery-arrow svg, .lightbox-close svg { display: block; width: 20px; height: 20px; }
+.gallery-dots { display: flex; justify-content: center; flex-wrap: wrap; margin-top: var(--space-3); }
+.gallery-dots button { width: 24px; height: 24px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; padding: 0; }
+.gallery-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green-900); opacity: .25; }
+.gallery-dots button[aria-current="true"]::before { opacity: 1; }
+.project-action { margin-top: var(--space-4); }
+.project-text { max-width: 62ch; margin-top: var(--space-5); }
+.project-text p { font-size: 1rem; line-height: 1.7; text-wrap: pretty; }
+.project-text p + p { margin-top: var(--space-3); }
+
+.lightbox { padding: 0; border: 0; background: transparent; max-width: none; max-height: none; width: 100vw; height: 100vh; height: 100dvh; }
+.lightbox[open] { display: flex; align-items: center; justify-content: center; }
+.lightbox::backdrop { background: rgba(20, 36, 24, .94); }
+.lightbox img { max-width: calc(100% - 32px); max-height: calc(100% - 112px); cursor: zoom-out; }
+.lightbox-close {
+  position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--pink-300); color: var(--green-900); display: grid; place-items: center; padding: 0;
+  transition: background-color .25s ease, color .25s ease;
+}
+.lightbox-close:hover, .lightbox-close:focus-visible { background: var(--accent-hover); color: var(--cream-100); }
+html:has(.lightbox[open]) { overflow: hidden; }
+
+@media (max-width: 1199px) { .slide { height: 500px; } }
+@media (max-width: 767px) {
+  .slide { height: 350px; }
+  .gallery-arrow { display: none; }
+  .project-title { text-align: center; }
+  .project-action { text-align: center; }
+  .project-text { margin-top: var(--space-4); }
+  .project-text p { font-size: 0.875rem; }
+}
