@@ -65,12 +65,12 @@
   --space-8: 10rem;
 
   /* Layout */
-  --topbar-height: 9px;
+  --topbar-height: calc(9px + env(safe-area-inset-top, 0px));  /* also fills a phone's status-bar area */
   --optical-shift: 0.064em;   /* Orbit: capitals sit about 0.13em low in the line box */
   /* One side margin for everything: logo, Contact button, nav card, hero text, footer.
      60px on desktop (1200px and up). It shrinks smoothly, with no jumps: 60px at 1200px down to
      40px at 768px (tablet), then 40px at 768px down to 20px at 480px, and 20px below that (mobile). */
-  --gutter: 60px;
+  --gutter: max(60px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --radius-pill: 70px;
   --radius-panel: 20px;
   --radius-input: 10px;
@@ -92,7 +92,7 @@
 
 @media (max-width: 1199px) {
   :root {
-    --gutter: calc(40px + (100vw - 768px) * 0.0463);   /* 40px at 768px, 60px at 1199px */
+    --gutter: max(calc(40px + (100vw - 768px) * 0.0463), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));   /* 40px at 768px, 60px at 1199px */
     --logo-size: clamp(35px, 5vw, 49px);
     --header-row: clamp(64px, 9vw, 88px);
     --name-size: clamp(1.125rem, 2.6vw, 1.375rem);
@@ -106,7 +106,7 @@
 
 @media (max-width: 767px) {
   :root {
-    --gutter: clamp(20px, calc(20px + (100vw - 480px) * 0.0694), 40px);   /* 20px up to 480px, 40px at 768px */
+    --gutter: max(clamp(20px, calc(20px + (100vw - 480px) * 0.0694), 40px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));   /* 20px up to 480px, 40px at 768px */
     --stack-gap: 3rem;   /* space between the stacked blocks: logo row, HELLO, nav bar (3x the old 16px) */
     --logo-size: 35px;
     --header-row: 64px;
@@ -121,10 +121,15 @@
 /* ---------- Reset and base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--space-5); }
+/* The colour behind the page: phones use it for their top and bottom bars, and it shows when you
+   scroll past an edge. Pink near the top, footer green near the bottom (switched in main.js). */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--space-5); background-color: var(--accent); }
+html.at-bottom { background-color: var(--surface-footer); }
 body {
   min-height: 100vh;
-  background: var(--surface-page);
+  min-height: 100dvh;
+  /* cream is painted as an image so that the colour on <html> is the one phones pick up */
+  background-image: linear-gradient(var(--surface-page), var(--surface-page));
   color: var(--text-primary);
   font-family: var(--font-body);
   font-weight: 400;
@@ -164,7 +169,7 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 
 /* ---------- Top bar ---------- */
-.topbar { height: var(--topbar-height); background: var(--accent); flex: none; }
+.topbar { height: var(--topbar-height); background: var(--accent); flex: none; box-shadow: 0 -50vh 0 50vh var(--accent); }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -262,6 +267,8 @@ button, input, textarea { font: inherit; color: inherit; }
   margin-top: auto;
   background: var(--surface-footer); color: var(--text-on-dark);
   font-size: 0.875rem;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 50vh 0 50vh var(--surface-footer);
 }
 .footer-inner {
   display: grid;

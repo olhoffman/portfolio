@@ -170,4 +170,17 @@
     });
     lightbox.addEventListener("click", function () { lightbox.close(); });
   }
+
+  /* Match the colour behind the page to whichever end you are nearer (see styles.css). */
+  var theme = document.querySelector('meta[name="theme-color"]');
+  function edgeColour() {
+    var root = document.documentElement;
+    var room = root.scrollHeight - window.innerHeight;
+    var bottom = room > 0 && window.scrollY > room / 2;
+    root.classList.toggle("at-bottom", bottom);
+    if (theme) theme.content = bottom ? "#2e3d32" : "#ffc1f1";
+  }
+  window.addEventListener("scroll", edgeColour, { passive: true });
+  window.addEventListener("resize", edgeColour);
+  edgeColour();
 })();
