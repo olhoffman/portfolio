@@ -171,12 +171,46 @@
     lightbox.addEventListener("click", function () { lightbox.close(); });
   }
 
+  /* Spinning logo: a copy of the header's O-H mark, pinned to the bottom under the nav.
+     Scrolling down turns it clockwise, scrolling up turns it back; at the top it is upright.
+     It rises so it always stays one section gap above the footer. */
+  var brandMark = document.querySelector(".brand img");
+  var footer = document.querySelector(".site-footer");
+  if (brandMark && footer) {
+    var spinner = document.createElement("div");
+    spinner.className = "spin-logo";
+    spinner.setAttribute("aria-hidden", "true");
+    var mark = document.createElement("img");
+    mark.src = brandMark.src;
+    mark.alt = "";
+    spinner.appendChild(mark);
+    document.body.appendChild(spinner);
+
+    var degreesPerPixel = 0.4;  /* spin speed: a bigger number spins faster */
+    var queued = false;
+    var update = function () {
+      queued = false;
+      spinner.style.setProperty("--footer-showing", (window.innerHeight - footer.getBoundingClientRect().top) + "px");
+      mark.style.transform = reduceMotion ? "" : "rotate(" + Math.max(0, window.scrollY) * degreesPerPixel + "deg)";
+    };
+    var queue = function () {
+      if (!queued) { queued = true; requestAnimationFrame(update); }
+    };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    window.addEventListener("load", queue);
+    if ("ResizeObserver" in window) new ResizeObserver(queue).observe(document.body);
+    update();
+  }
+
   /* Match the colour behind the page to whichever end you are nearer (see styles.css). */
   var theme = document.querySelector('meta[name="theme-color"]');
   function edgeColour() {
     var root = document.documentElement;
     var room = root.scrollHeight - window.innerHeight;
-    var bottom = room > 0 && window.scrollY > room / 2;
+    /* The home page on phones keeps fixed edge colours (see styles.css), so it never switches. */
+    var fixedEdges = document.body.classList.contains("home") && window.matchMedia("(max-width: 767px)").matches;
+    var bottom = !fixedEdges && room > 0 && window.scrollY > room / 2;
     root.classList.toggle("at-bottom", bottom);
     if (theme) theme.content = bottom ? "#2e3d32" : "#ffc1f1";
   }

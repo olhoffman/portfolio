@@ -305,6 +305,35 @@ button, input, textarea { font: inherit; color: inherit; }
   .social svg { width: 14px; height: 14px; }
 }
 
+/* ---------- Spinning logo (added by main.js) ---------- */
+/* Centered under the Contact button and nav card, one page margin from the bottom of the window.
+   --footer-showing is how much of the footer is on screen, so the logo never comes closer to it
+   than one section gap. */
+.spin-logo {
+  --spin-size: calc(var(--nav-width) * 0.3);
+  position: fixed; z-index: 15; pointer-events: none;
+  width: var(--spin-size);
+  right: calc(var(--gutter) + (var(--nav-width) - var(--spin-size)) / 2);
+  bottom: max(var(--gutter), env(safe-area-inset-bottom, 0px), calc(var(--footer-showing, 0px) + var(--section-gap)));
+}
+.spin-logo img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+/* Phones have no side nav, so the spinning logo is left out */
+@media (max-width: 767px) {
+  .spin-logo { display: none; }
+}
+
+/* ---------- Home page edges on phones ---------- */
+/* The home page fits on one phone screen, so each edge keeps its own colour: pink above, green below.
+   Newer iPhone Safari takes its bar colours from these two fixed strips; older versions use
+   theme-color (pink) for the top and the page colour (green) for the bottom. */
+.edge { display: none; }
+@media (max-width: 767px) {
+  .edge { display: block; position: fixed; left: 0; right: 0; height: 6px; z-index: 4; pointer-events: none; }
+  .edge--top { top: 0; background-color: var(--accent); }
+  .edge--bottom { bottom: 0; background-color: var(--surface-footer); }
+  html:has(body.home) { background-color: var(--surface-footer); }
+}
+
 /* ---------- Home ---------- */
 .stage {
   position: relative; isolation: isolate;
